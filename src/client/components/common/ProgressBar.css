@@ -1,0 +1,51 @@
+/**
+ * Progress bar styles
+ */
+
+.progress-container {
+  width: 100%;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.progress-label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.progress-percentage {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.progress-track {
+  background-color: var(--color-bg-tertiary);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  background-color: var(--color-accent);
+  border-radius: 4px;
+  transition: width var(--transition-normal);
+}
+
+/* Size variants */
+.progress-small .progress-track {
+  height: 4px;
+}
+
+.progress-medium .progress-track {
+  height: 8px;
+}
+
+.progress-large .progress-track {
+  height: 12px;
+}

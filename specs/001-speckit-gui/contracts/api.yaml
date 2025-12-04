@@ -1,0 +1,578 @@
+openapi: 3.0.3
+info:
+  title: SpecKit GUI API
+  description: REST API for SpecKit GUI local development server
+  version: 0.1.0
+  contact:
+    name: SpecKit GUI
+
+servers:
+  - url: http://localhost:3333
+    description: Local development server
+
+paths:
+  /api/constitution:
+    get:
+      summary: Get constitution
+      description: Retrieve the project constitution document
+      operationId: getConstitution
+      tags:
+        - Constitution
+      responses:
+        '200':
+          description: Constitution retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Constitution'
+        '404':
+          description: Constitution file not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Update constitution
+      description: Save changes to the constitution document
+      operationId: updateConstitution
+      tags:
+        - Constitution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  description: Updated markdown content
+      responses:
+        '200':
+          description: Constitution updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Constitution'
+        '400':
+          description: Invalid content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/features:
+    get:
+      summary: List all features
+      description: Retrieve list of all spec-kit features in the project
+      operationId: listFeatures
+      tags:
+        - Features
+      responses:
+        '200':
+          description: Features retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeatureSummary'
+
+  /api/features/{featureId}:
+    get:
+      summary: Get feature details
+      description: Retrieve a specific feature with all its artifacts
+      operationId: getFeature
+      tags:
+        - Features
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      responses:
+        '200':
+          description: Feature retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feature'
+        '404':
+          description: Feature not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/features/{featureId}/spec:
+    get:
+      summary: Get feature spec
+      description: Retrieve the specification document for a feature
+      operationId: getSpec
+      tags:
+        - Artifacts
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      responses:
+        '200':
+          description: Spec retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artifact'
+        '404':
+          description: Spec not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Update feature spec
+      description: Save changes to the specification document
+      operationId: updateSpec
+      tags:
+        - Artifacts
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtifactUpdate'
+      responses:
+        '200':
+          description: Spec updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artifact'
+        '400':
+          description: Invalid content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/features/{featureId}/plan:
+    get:
+      summary: Get feature plan
+      description: Retrieve the implementation plan for a feature
+      operationId: getPlan
+      tags:
+        - Artifacts
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      responses:
+        '200':
+          description: Plan retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artifact'
+        '404':
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Update feature plan
+      description: Save changes to the implementation plan
+      operationId: updatePlan
+      tags:
+        - Artifacts
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtifactUpdate'
+      responses:
+        '200':
+          description: Plan updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artifact'
+        '400':
+          description: Invalid content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/features/{featureId}/tasks:
+    get:
+      summary: Get feature tasks
+      description: Retrieve the task list for a feature with parsed task items
+      operationId: getTasks
+      tags:
+        - Artifacts
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      responses:
+        '200':
+          description: Tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TasksArtifact'
+        '404':
+          description: Tasks not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      summary: Update feature tasks
+      description: Save changes to the task list
+      operationId: updateTasks
+      tags:
+        - Artifacts
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArtifactUpdate'
+      responses:
+        '200':
+          description: Tasks updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TasksArtifact'
+        '400':
+          description: Invalid content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/features/{featureId}/tasks/{taskId}/toggle:
+    post:
+      summary: Toggle task status
+      description: Toggle a task's completion status (pending <-> completed)
+      operationId: toggleTask
+      tags:
+        - Tasks
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+        - name: taskId
+          in: path
+          required: true
+          description: Task identifier (e.g., T001)
+          schema:
+            type: string
+            pattern: '^T\d{3}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [pending, in_progress, completed]
+                  description: New status for the task
+      responses:
+        '200':
+          description: Task status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskItem'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/features/{featureId}/regenerate:
+    post:
+      summary: Trigger artifact regeneration
+      description: Invoke a spec-kit command via terminal injection to regenerate an artifact
+      operationId: regenerateArtifact
+      tags:
+        - Regeneration
+      parameters:
+        - $ref: '#/components/parameters/featureId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - command
+              properties:
+                command:
+                  type: string
+                  enum: [plan, tasks, clarify, implement]
+                  description: Spec-kit command to execute
+      responses:
+        '200':
+          description: Regeneration triggered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegenerationResponse'
+        '500':
+          description: Failed to inject command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/health:
+    get:
+      summary: Health check
+      description: Check if the server is running
+      operationId: healthCheck
+      tags:
+        - System
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: 0.1.0
+
+components:
+  parameters:
+    featureId:
+      name: featureId
+      in: path
+      required: true
+      description: Feature identifier (e.g., 001-speckit-gui)
+      schema:
+        type: string
+        pattern: '^\d{3}-[a-z0-9-]+$'
+
+  schemas:
+    Constitution:
+      type: object
+      required:
+        - path
+        - content
+        - lastModified
+      properties:
+        path:
+          type: string
+          example: .specify/memory/constitution.md
+        content:
+          type: string
+        metadata:
+          type: object
+          properties:
+            version:
+              type: string
+              example: '1.0.0'
+            ratifiedDate:
+              type: string
+              format: date
+            lastAmended:
+              type: string
+              format: date
+        lastModified:
+          type: string
+          format: date-time
+
+    FeatureSummary:
+      type: object
+      required:
+        - id
+        - number
+        - shortName
+        - path
+        - progress
+      properties:
+        id:
+          type: string
+          example: 001-speckit-gui
+        number:
+          type: integer
+          example: 1
+        shortName:
+          type: string
+          example: speckit-gui
+        path:
+          type: string
+          example: specs/001-speckit-gui
+        progress:
+          type: number
+          minimum: 0
+          maximum: 100
+          example: 45.5
+        hasSpec:
+          type: boolean
+        hasPlan:
+          type: boolean
+        hasTasks:
+          type: boolean
+
+    Feature:
+      allOf:
+        - $ref: '#/components/schemas/FeatureSummary'
+        - type: object
+          properties:
+            artifacts:
+              type: object
+              properties:
+                spec:
+                  $ref: '#/components/schemas/Artifact'
+                plan:
+                  $ref: '#/components/schemas/Artifact'
+                tasks:
+                  $ref: '#/components/schemas/TasksArtifact'
+
+    Artifact:
+      type: object
+      required:
+        - type
+        - path
+        - content
+        - exists
+        - lastModified
+      properties:
+        type:
+          type: string
+          enum: [spec, plan, tasks, constitution]
+        path:
+          type: string
+        content:
+          type: string
+        exists:
+          type: boolean
+        lastModified:
+          type: string
+          format: date-time
+
+    ArtifactUpdate:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          description: Updated markdown content
+
+    TasksArtifact:
+      allOf:
+        - $ref: '#/components/schemas/Artifact'
+        - type: object
+          required:
+            - tasks
+            - stats
+          properties:
+            tasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/TaskItem'
+            stats:
+              type: object
+              required:
+                - total
+                - completed
+                - inProgress
+                - pending
+              properties:
+                total:
+                  type: integer
+                completed:
+                  type: integer
+                inProgress:
+                  type: integer
+                pending:
+                  type: integer
+
+    TaskItem:
+      type: object
+      required:
+        - id
+        - description
+        - status
+        - lineNumber
+        - phase
+      properties:
+        id:
+          type: string
+          pattern: '^T\d{3}$'
+          example: T001
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, completed]
+        lineNumber:
+          type: integer
+        phase:
+          type: string
+        userStory:
+          type: string
+          nullable: true
+        isParallel:
+          type: boolean
+
+    RegenerationResponse:
+      type: object
+      required:
+        - success
+      properties:
+        success:
+          type: boolean
+        error:
+          type: string
+        copiedToClipboard:
+          type: boolean
+          description: True if command was copied to clipboard as fallback
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          example: NOT_FOUND
+        message:
+          type: string
+          example: Feature not found
+        details:
+          type: object
+          additionalProperties: true
+
+tags:
+  - name: Constitution
+    description: Project constitution management
+  - name: Features
+    description: Feature listing and details
+  - name: Artifacts
+    description: Artifact CRUD operations
+  - name: Tasks
+    description: Task status management
+  - name: Regeneration
+    description: Spec-kit command invocation
+  - name: System
+    description: System health and status
